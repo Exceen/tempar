@@ -93,6 +93,8 @@ typedef struct Cheat {
 	u16 length;
 	/* *Cheat flags (one or more of CheatFlags or'ed together).*/
 	u8 flags;
+	/* *Number of blank lines in front of the cheat in a PPSSPP cheat file, written back when saving.*/
+	u8 blank_lines;
 } Cheat;
 
 /**

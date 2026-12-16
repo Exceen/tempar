@@ -1125,6 +1125,31 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 	}
 }
 
+/**
+ * Like fileIoSkipLine but also counts the blank lines following the current line.
+ */
+static int skip_line_count_blank(SceUID fd, u32 *blank_lines) {
+	u32 newlines = 0;
+
+	while(*(u8*)fileIoGet() != '\r' && *(u8*)fileIoGet() != '\n') {
+		if(fileIoRead(fd, NULL, 1) != 1) {
+			return 0;
+		}
+	}
+	while(*(u8*)fileIoGet() == '\r' || *(u8*)fileIoGet() == '\n') {
+		if(*(u8*)fileIoGet() == '\n') {
+			newlines++;
+		}
+		if(fileIoRead(fd, NULL, 1) != 1) {
+			return 0;
+		}
+	}
+
+	*blank_lines = (newlines > 0 ? newlines - 1 : 0);
+
+	return 1;
+}
+
 void cheat_load_db(const char *file, const char *game_id, char index) {
 	#define CODE_LINE_S 0x01
 	#define CODE_LINE_G 0x02
@@ -1150,6 +1175,7 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 		// a ppsspp cheat file only holds the cheats of one game, like ppsspp
 		// load all of its cheats even if the game id line is missing or different
 		u32 ini = file_is_ini(file);
+		u32 blank_lines = 0; // blank lines in front of the current line
 		if(ini) {
 			game_parse = 1;
 			game_name[0] = 0;
@@ -1224,6 +1250,9 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 					cheat_set_name(cheat, fileIoGet(), 0);
 					fileIoLseek(fd, strlen(cheat->name), SEEK_CUR);
 
+					// remember the blank lines in front of the cheat so they can be saved back
+					cheat->blank_lines = (ini ? (blank_lines < 0xFF ? blank_lines : 0xFF) : 0);
+
 					// enable the code
 					if(line_type & CODE_LINE_C1) {
 						cheat->flags |= (CHEAT_SELECTED | CHEAT_FRESH);
@@ -1260,7 +1289,11 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 				}
 			}
 
-			if(fileIoSkipLine(fd) == 0) {
+			if(ini) {
+				if(skip_line_count_blank(fd, &blank_lines) == 0) {
+					break;
+				}
+			} else if(fileIoSkipLine(fd) == 0) {
 				break;
 			}
 		}
@@ -1495,6 +1528,7 @@ int cheat_save(const char *game_id) {
 		SceUID fd = fileIoOpen(buffer, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
 
 		if(fd > -1) {
+			int ini = file_is_ini(buffer);
 			strcpy(cheat_file, buffer);
 
 			sprintf(buffer, "_S %s\n", game_id); // write game id
@@ -1507,6 +1541,11 @@ int cheat_save(const char *game_id) {
 
 			for(i = 0; i < cheat_total; i++) {
 				cheat = cheat_get(i);
+
+				// write out the blank lines a ppsspp cheat file had in front of the cheat
+				for(j = 0; ini && j < cheat->blank_lines; j++) {
+					fileIoWrite(fd, "\n", 1);
+				}
 
 				// write out the cheat name
 				if(cheat->flags & CHEAT_CONSTANT) {
