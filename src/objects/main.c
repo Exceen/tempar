@@ -162,7 +162,7 @@ int main_thread(SceSize args, void *argp) {
 	log("main_thread: cheats initialized\n");
 
 	// load the cheats
-	cheat_load(NULL, -1, 0);
+	cheat_load(NULL, (cfg.cheat_file == -2 ? -2 : -1), 0);
 	if(cheat_total == 0) {
 		cheat_load(NULL, cfg.cheat_file, 0);
 	}

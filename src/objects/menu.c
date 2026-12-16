@@ -2720,6 +2720,9 @@ u32 layout_options() {
 				case 25:
 					puts(lang.options.load_cheats);
 					switch(cfg.cheat_file) {
+						case -2:
+							printf(" (%s (.db/.bin/.txt, no .ini), index %i)", gameid_get(0), menu.options.cheat_index + 1);
+							break;
 						case -1:
 							printf(" (%s (.ini/.db/.bin/.txt), index %i)", gameid_get(0), menu.options.cheat_index + 1);
 							break;
@@ -2809,7 +2812,7 @@ u32 layout_options() {
 						break;
 					//case 24: // cheat file
 					case 25:
-						cfg.cheat_file = ((cfg.cheat_file > -1 || add > 0) ? cfg.cheat_file + add : 0);
+						cfg.cheat_file = ((cfg.cheat_file > -2 || add > 0) ? cfg.cheat_file + add : 0);
 						break;
 				}
 				break;

@@ -168,7 +168,8 @@ A: Yes, if cheats for a game can't be loaded from the CWCheat/PSPAR code file it
 Q: Can I use my PPSSPP cheat files with TempAR?
 A: Yes, if `[drive]/PSP/Cheats/[game id without dash].ini` exists (e.g. `ms0:/PSP/Cheats/ULJM05500.ini`, the same
    location PPSSPP uses) it is loaded instead of the other cheat files and "Save cheats" writes back to it. The name of
-   the loaded file is shown below the cheat list. Cheat names are cut to 47 characters; comments and blank lines
+   the loaded file is shown below the cheat list. To use the other cheat files of the game instead, press LEFT on
+   "Load cheats" until it shows "no .ini", load the cheats and save the settings. Cheat names are cut to 47 characters; comments and blank lines
    inside a cheat are not kept when saving. If the file has more cheats/code lines than the "Max Cheats"/"Max Blocks" settings allow, the file name is
    marked with "(cut)" and saving is refused until the limits are raised.
 

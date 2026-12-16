@@ -176,7 +176,7 @@ void cheat_backup_restore(Cheat *cheat, int action);
  * Loads the cheats and blocks from a file.
 *
  *@param game_id ID of the currently loaded game.
- *@param dbnum Number of the database to load from.
+ *@param dbnum Number of the database to load from (-1 for the game specific files, -2 for the same without the PPSSPP .ini file).
  *@param index Index to load cheats from the database.
 */
 void cheat_load(const char *game_id, char dbnum, char index);

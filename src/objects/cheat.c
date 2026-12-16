@@ -1066,6 +1066,7 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 	}
 
 	// load ppsspp cheat file (same format as a cwcheat db), it has priority over the other files
+	// (dbnum -2 loads the game specific files like -1 but skips the ppsspp cheat file)
 	if(cheat_total == 0 && dbnum == -1 && index == 0) {
 		cheat_ini_path(buffer, game_id);
 		cheat_load_db(buffer, game_id, index);
@@ -1074,7 +1075,7 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 
 	// load cwcheat db
 	if(cheat_total == 0) {
-		if(dbnum == -1) {
+		if(dbnum < 0) {
 			sprintf(buffer, "cheats/%s.db", game_id);
 		} else if(dbnum == 0) {
 			sprintf(buffer, "cheat.db");
@@ -1088,7 +1089,7 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 
 	// load pspar db
 	if(cheat_total == 0) {
-		if(dbnum == -1) {
+		if(dbnum < 0) {
 			sprintf(buffer, "cheats/%s.bin", game_id);
 		} else if(dbnum == 0) {
 			sprintf(buffer, "cheat.bin");
@@ -1109,7 +1110,7 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 
 	// load nitepr db
 	if(cheat_total == 0) {
-		if(dbnum == -1) {
+		if(dbnum < 0) {
 			if(cheat_total == 0) {
 				sprintf(buffer, "cheats/%s.txt", game_id);
 				cheat_load_npr(buffer);
