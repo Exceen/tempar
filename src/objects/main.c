@@ -59,7 +59,10 @@ char plug_drive[10];
 void button_callback(u32 curr_but, u32 last_but, void *arg) {
 	if(!menu.visible) {
 		if((curr_but & cfg.menu_key) == cfg.menu_key && cfg.menu_key) {
-			menu.visible = 1;
+			// with a hold time set the menu is opened by menu_key_hold_check instead
+			if(cfg.menu_key_hold == 0) {
+				menu.visible = 1;
+			}
 		#ifdef _SCREENSHOT_
 		} else if((curr_but & cfg.screen_key) == cfg.screen_key && cfg.screen_key) {
 			screenTime = 1;
@@ -68,6 +71,29 @@ void button_callback(u32 curr_but, u32 last_but, void *arg) {
 			cfg.cheat_status = !cfg.cheat_status;
 				cheat_apply(CHEAT_TOGGLE_ALL);
 		}
+	}
+}
+
+/**
+ * Opens the menu once the menu key has been held for cfg.menu_key_hold milliseconds.
+ */
+static void menu_key_hold_check() {
+	static u32 hold_start = 0;
+	static char holding = 0;
+
+	SceCtrlData ctl;
+	sceCtrlPeekBufferPositive(&ctl, 1);
+
+	if(cfg.menu_key && (ctl.Buttons & cfg.menu_key) == cfg.menu_key) {
+		if(!holding) {
+			holding = 1;
+			hold_start = sceKernelGetSystemTimeLow();
+		} else if(sceKernelGetSystemTimeLow() - hold_start >= (u32)cfg.menu_key_hold * 1000) {
+			holding = 0;
+			menu.visible = 1;
+		}
+	} else {
+		holding = 0;
 	}
 }
 
@@ -175,8 +201,13 @@ int main_thread(SceSize args, void *argp) {
 		// handle menu
 		if(menu.visible) {
 			menu_show();
-		} else if(cfg.cheat_hz != 0) {
-			cheat_apply(0);
+		} else {
+			if(cfg.menu_key_hold != 0) {
+				menu_key_hold_check();
+			}
+			if(cfg.cheat_hz != 0) {
+				cheat_apply(0);
+			}
 		}
 		
 		// handle screenshot

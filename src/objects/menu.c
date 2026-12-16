@@ -2601,7 +2601,7 @@ u32 layout_options() {
 		pspDebugScreenSetXY(0, 3);
 
 		int start, end;
-		get_print_start_end(&start, &end, 31, 29, sel);
+		get_print_start_end(&start, &end, 32, 29, sel);
 		for(i = start; i < end; i++) {
 			pspDebugScreenSetTextColor(i == sel ? colors.color01 : colors.color02); // highlight selected line
 			puts("  ");
@@ -2661,21 +2661,24 @@ u32 layout_options() {
 					puts(lang.options.change_menu_key);
 					break;
 				case 16:
-					puts(lang.options.change_trigger_key);
+					printf("Menu Key Hold Time? %i/1000 seconds", cfg.menu_key_hold);
 					break;
 				case 17:
+					puts(lang.options.change_trigger_key);
+					break;
+				case 18:
 					puts(lang.options.change_screenshot_key);
 					#ifndef _SCREENSHOT_
 					printf(" %s", lang.misc.not_supported);
 					#endif
 					break;
-				case 19:
+				case 20:
 					printf(lang.options.max_cheats, cfg.max_cheats);
 					break;
-				case 20:
+				case 21:
 					printf(lang.options.max_blocks, cfg.max_blocks);
 					break;
-				case 21:
+				case 22:
 					#ifdef _AUTOOFF_
 					printf(lang.options.enable_autooff, (cfg.auto_off ? lang.misc._true : lang.misc._false));
 					#else
@@ -2683,11 +2686,11 @@ u32 layout_options() {
 					printf(" %s", lang.misc.not_supported);
 					#endif
 					break;
-				case 23:
+				case 24:
 					puts(lang.options.save_cheats);
 					printf(" (%s.db)", gameid_get(0));
 					break;
-				case 24:
+				case 25:
 					puts(lang.options.load_cheats);
 					switch(cfg.cheat_file) {
 						case -1:
@@ -2701,19 +2704,19 @@ u32 layout_options() {
 							break;
 					}
 					break;
-				case 26:
+				case 27:
 					puts(lang.options.reset_settings);
 					break;
-				case 27:
+				case 28:
 					puts(lang.options.save_settings);
 					break;
-				case 29:
+				case 30:
 					puts(lang.options.system_tools);
 					#if !defined(_MODLIST_) && !defined(_THLIST_) && !defined(_UMDDUMP_)
 					printf(" %s", lang.misc.not_supported);
 					#endif
 					break;
-				case 30:
+				case 31:
 					puts(lang.options.kill_tempar);
 					break;
 			}
@@ -2727,7 +2730,7 @@ u32 layout_options() {
 		line_print(32);
 		pspDebugScreenSetTextColor(colors.color01);
 
-		if(sel == 1 || sel == 4 || sel == 7 || sel == 8 || sel == 18 || sel == 19 || sel == 22 || sel == 23) {
+		if(sel == 1 || sel == 4 || sel == 7 || sel == 8 || sel == 16 || sel == 19 || sel == 20 || sel == 23 || sel == 24) {
 			puts(lang.options.help_increment);
 		} else {
 			puts(lang.helper.select_cancel);
@@ -2739,14 +2742,14 @@ u32 layout_options() {
 			PSP_CTRL_SQUARE | PSP_CTRL_TRIANGLE | PSP_CTRL_CROSS | PSP_CTRL_CIRCLE |
 			PSP_CTRL_LTRIGGER | PSP_CTRL_RTRIGGER)) {
 			case PSP_CTRL_UP:
-				sel = (sel > 0 ? sel - 1 : 30);
-				if(sel == 14 || sel == 18 || sel == 22 || sel == 25 || sel == 28) { // skip the blank lines
+				sel = (sel > 0 ? sel - 1 : 31);
+				if(sel == 14 || sel == 19 || sel == 23 || sel == 26 || sel == 29) { // skip the blank lines
 					sel--;
 				}
 				break;
 			case PSP_CTRL_DOWN:
-				sel = (sel < 30 ? sel + 1 : 0);
-				if(sel == 14 || sel == 18 || sel == 22 || sel == 25 || sel == 28) { // skip the blank lines
+				sel = (sel < 31 ? sel + 1 : 0);
+				if(sel == 14 || sel == 19 || sel == 23 || sel == 26 || sel == 29) { // skip the blank lines
 					sel++;
 				}
 				break;
@@ -2766,14 +2769,19 @@ u32 layout_options() {
 					case 8: // text viewer lines
 						cfg.max_text_rows = ((cfg.max_text_rows > 0 || add > 0) ? cfg.max_text_rows + (add * 100) : 0);
 						break;
-					case 19:
-						cfg.max_cheats = ((cfg.max_cheats > 8 || add > 0) ? cfg.max_cheats + (add * 8) : 8);
+					case 16: // menu key hold time (0 = open instantly, max 10 seconds)
+						if(add > 0 ? cfg.menu_key_hold < 10000 : cfg.menu_key_hold > 0) {
+							cfg.menu_key_hold += add * 250;
+						}
 						break;
 					case 20:
+						cfg.max_cheats = ((cfg.max_cheats > 8 || add > 0) ? cfg.max_cheats + (add * 8) : 8);
+						break;
+					case 21:
 						cfg.max_blocks = ((cfg.max_blocks > 8 || add > 0) ? cfg.max_blocks + (add * 8) : 8);
 						break;
-					//case 23: // cheat file
-					case 24:
+					//case 24: // cheat file
+					case 25:
 						cfg.cheat_file = ((cfg.cheat_file > -1 || add > 0) ? cfg.cheat_file + add : 0);
 						break;
 				}
@@ -2862,14 +2870,14 @@ u32 layout_options() {
 						cfg.menu_key = get_menu_ctrl(200000, 0);
 						sceCtrlRegisterButtonCallback(3, cfg.trigger_key | cfg.menu_key | cfg.screen_key, button_callback, NULL);
 						break;
-					case 16:
+					case 17:
 						line_clear(33);
 						pspDebugScreenSetTextColor(colors.color01);
 						puts(lang.options.press_buttons);
 						cfg.trigger_key = get_menu_ctrl(200000, 0);
 						sceCtrlRegisterButtonCallback(3, cfg.trigger_key | cfg.menu_key | cfg.screen_key, button_callback, NULL);
 						break;
-					case 17:
+					case 18:
 						#ifdef _SCREENSHOT_
 						line_clear(33);
 						pspDebugScreenSetTextColor(colors.color01);
@@ -2878,19 +2886,19 @@ u32 layout_options() {
 						sceCtrlRegisterButtonCallback(3, cfg.trigger_key | cfg.menu_key | cfg.screen_key, button_callback, NULL);
 						#endif
 						break;
-					case 21:
+					case 22:
 						#ifdef _AUTOOFF_
 						cfg.auto_off = !cfg.auto_off;
 						#endif
 						break;
-					case 23:
+					case 24:
 						line_clear(33);
 						pspDebugScreenSetTextColor(colors.color01);
 						printf("%s... ", lang.misc.working);
 						cheat_save(gameid_get(0));
 						puts(lang.misc.done);
 						break;
-					case 24:
+					case 25:
 						line_clear(33);
 						pspDebugScreenSetTextColor(colors.color01);
 						printf("%s... ", lang.misc.working);
@@ -2900,27 +2908,27 @@ u32 layout_options() {
 						menu.cheater.selected = NULL;
 						puts(lang.misc.done);
 						break;
-					case 26:
+					case 27:
 						sceIoRemove(sceKernelInitKeyConfig() == PSP_INIT_KEYCONFIG_POPS ? "config_pops.bin" : "config.bin");
 						config_load(sceKernelInitKeyConfig() == PSP_INIT_KEYCONFIG_POPS ? "config_pops.bin" : "config.bin");
 						break;
-					case 27:
+					case 28:
 						config_save(sceKernelInitKeyConfig() == PSP_INIT_KEYCONFIG_POPS ? "config_pops.bin" : "config.bin");
 						break;
-					case 29:
+					case 30:
 						#if defined(_MODLIST_) || defined(_THLIST_) || defined(_UMDDUMP_)
 						layout_systools();
 						layout_heading();
 						#endif
 						break;
-					case 30:
+					case 31:
 						module_stop(0, NULL);
 						break;
 				}
 				break;
 			case PSP_CTRL_SQUARE:
 				switch(sel) {
-					case 24:
+					case 25:
 						if(menu.options.cheat_index) {
 							menu.options.cheat_index--;
 						}
@@ -2929,7 +2937,7 @@ u32 layout_options() {
 				break;
 			case PSP_CTRL_TRIANGLE:
 				switch(sel) {
-					case 24:
+					case 25:
 						menu.options.cheat_index++;
 						break;
 				}

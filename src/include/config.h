@@ -29,6 +29,7 @@ typedef struct Config {
 	u32 address_end;
 	u8 swap_xo;
 	u8 language_file;
+	u16 menu_key_hold; // time in ms the menu key must be held, 0 = open instantly
 }  __attribute__((__packed__)) Config;
 
 /**
