@@ -1016,7 +1016,7 @@ void mipsDecode(unsigned int opcode, unsigned int PC) {
 	unsigned int realregs[20];
 	unsigned int regmask;
 
-	disasmInstruction(opcode, (PC & 0x0FFFFFFF), &realregs, &regmask);
+	disasmInstruction(opcode, (PC & 0x0FFFFFFF), realregs, &regmask);
 	pspDebugScreenSetTextColor(colors.color02);
 }
 

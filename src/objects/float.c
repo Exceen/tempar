@@ -89,14 +89,14 @@ void f_cvt(unsigned int *address, char *buf, int bufsize, int precision, int mod
 	float val = *(float*)address;
 
 	// check for nan and +/- infinity 
-	inf = is_inf(address);
+	inf = is_inf((unsigned int)address);
 	if(inf != 0) {
 		strncpy(buf, (inf < 0 ? "-INF" : "INF"), bufsize);
 		buf[bufsize - 1] = 0;
 		return;
 	}
 
-	if(is_nan(address)) {
+	if(is_nan((unsigned int)address)) {
 		strncpy(buf, "NAN", bufsize);
 		buf[bufsize - 1] = 0;
 		return;

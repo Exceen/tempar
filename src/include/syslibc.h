@@ -15,4 +15,7 @@ int snprintf(char *buf, size_t n, const char *fmt, ...);
 
 int strcasecmp(const char *s1, const char *s2);
 
+int toupper(int c);
+int tolower(int c);
+
 #endif

@@ -22,7 +22,7 @@ typedef struct {
 	unsigned int *vars;
 } PspModuleImport;
 
-void *sceKernelGetGameInfo();
+uidControlBlock *SysMemForKernel_536AD5E1(void);
 
 u32 *find_export(const char *szMod, const char *szLib, u32 nid);
 

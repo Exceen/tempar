@@ -529,7 +529,7 @@ void layout_cheatedit(Cheat *cheat) {
 				puts("   ");
 
 				// print out the float
-				f_cvt(&block->value, buffer, sizeof(buffer), 6, MODE_GENERIC);
+				f_cvt((unsigned int*)&block->value, buffer, sizeof(buffer), 6, MODE_GENERIC);
 				puts(buffer);
 			}
 
@@ -962,7 +962,7 @@ void layout_search(char show_search_mode) {
 
 				// print out the float
 				puts("   ");
-				f_cvt(&search.history[0].value, buffer, sizeof(buffer), 6, MODE_GENERIC);
+				f_cvt((unsigned int*)&search.history[0].value, buffer, sizeof(buffer), 6, MODE_GENERIC);
 				puts(buffer);
 			}
 		}
@@ -1084,7 +1084,7 @@ void layout_search(char show_search_mode) {
 					puts("   ");
 
 					// print out the float
-					f_cvt(search.results[i], buffer, sizeof(buffer), 6, MODE_GENERIC);
+					f_cvt((unsigned int*)search.results[i], buffer, sizeof(buffer), 6, MODE_GENERIC);
 					puts(buffer);
 				}
 
@@ -1790,7 +1790,7 @@ void layout_thlist() {
 	int th_count = 0;
 	SceKernelThreadInfo th_info;
 
-	sceKernelGetThreadmanIdList(SCE_KERNEL_TMID_Thread, &th_uid, 100, &th_count);
+	sceKernelGetThreadmanIdList(SCE_KERNEL_TMID_Thread, th_uid, 100, &th_count);
 
 	while(ret == 0) {
 		// heading
@@ -2495,7 +2495,7 @@ u32 layout_searcher() {
 
 					// print out the float
 					puts("   ");
-					f_cvt(&search.history[i].value, buffer, sizeof(buffer), 6, MODE_GENERIC);
+					f_cvt((unsigned int*)&search.history[i].value, buffer, sizeof(buffer), 6, MODE_GENERIC);
 					puts(buffer);
 					
 				}
@@ -3071,7 +3071,7 @@ u32 layout_browser() {
 					puts("   ");
 
 					// print out the float
-					f_cvt(menu.bd.decoder[menu.bd.no].address + (i * 4), buffer, sizeof(buffer), 6, MODE_GENERIC);
+					f_cvt((unsigned int*)(menu.bd.decoder[menu.bd.no].address + (i * 4)), buffer, sizeof(buffer), 6, MODE_GENERIC);
 					puts(buffer);
 				} else {
 					// print out the opcode

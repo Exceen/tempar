@@ -28,6 +28,9 @@ extern "C" {
 /*@{*/
 
 /** Describes a module.  This structure could change in future firmware revisions. */
+/* only used in prototypes of the pspsdk's pspmodulemgr_kernel.h */
+typedef struct SceLoadCoreExecFileInfo SceLoadCoreExecFileInfo;
+
 typedef struct SceModule {
 	struct SceModule	*next;
 	unsigned short		attribute;

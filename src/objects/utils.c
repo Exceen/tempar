@@ -247,7 +247,8 @@ int get_registry_value(const char *dir, const char *name, int *val) {
 		REGHANDLE hd;
 		if(sceRegOpenCategory(h, dir, 2, &hd) == 0) {
 			REGHANDLE hk;
-			u32 type, size;
+			unsigned int type;
+			SceSize size;
 
 			if(sceRegGetKeyInfo(hd, name, &hk, &type, &size) == 0) {
 				if(sceRegGetKeyValue(hd, hk, val, 4) == 0) {
