@@ -1178,7 +1178,13 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 				}
 			}
 
-			if(line_type != 0) {
+			if(ini && (line_type & (CODE_LINE_C0 | CODE_LINE_C1 | CODE_LINE_C2))) {
+				// only skip the "_C0 " prefix, spaces in front of the cheat name are part of
+				// the name so the file is saved back the way ppsspp has it
+				for(i = (_strnicmp(fileIoGet(), "_C ", 3) == 0 ? 3 : 4); i > 0; i--) {
+					fileIoRead(fd, NULL, 1);
+				}
+			} else if(line_type != 0) {
 				fileIoSkipWord(fd);
 			}
 
