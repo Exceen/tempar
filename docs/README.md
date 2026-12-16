@@ -165,6 +165,13 @@ A: Yes, if cheats for a game can't be loaded from the CWCheat/PSPAR code file it
    file in both `[tempar directory]/cheats/[game id].txt` directory and `ms0:/seplugins/nitePR/[game id].txt`. The
    cheats will be converted to PSPAR format upon being loaded.
 
+Q: Can I use my PPSSPP cheat files with TempAR?
+A: Yes, if `[drive]/PSP/Cheats/[game id without dash].ini` exists (e.g. `ms0:/PSP/Cheats/ULJM05500.ini`, the same
+   location PPSSPP uses) it is loaded instead of the other cheat files and "Save cheats" writes back to it. The name of
+   the loaded file is shown below the cheat list. Cheat names are cut to 31 characters and comments are not kept when
+   saving. If the file has more cheats/code lines than the "Max Cheats"/"Max Blocks" settings allow, the file name is
+   marked with "(cut)" and saving is refused until the limits are raised.
+
 Q: Can I use my CWCheat POPS codes with TempAR?
 A: Yes, to use TempAR with PS1 games you should load the `tempar_lite.prx` file.
 

@@ -9,12 +9,17 @@
 extern Config cfg;
 extern MenuState menu;
 extern char boot_path[];
+extern char plug_drive[];
 
 static Cheat *cheats;
 static Block *blocks;
 static u32 *original_values;
 char game_id[11];
 char game_name[65];
+/** File the cheat list was loaded from (or last saved to). */
+char cheat_file[64];
+/** Set if the cheat list is incomplete as the cheat/block limit was hit while loading. */
+char cheat_file_partial;
 
 u32 cheat_max;
 u32 cheat_total;
@@ -1017,11 +1022,54 @@ void cheat_backup_restore(Cheat *cheat, int action) {
 
 /* Cheat load/save functions */
 
+/**
+ * Gets the path of the PPSSPP cheat file of a game ([drive]/PSP/Cheats/[game id without dash].ini).
+ */
+static void cheat_ini_path(char *path, const char *game_id) {
+	sprintf(path, "%s/PSP/Cheats/", (plug_drive[0] ? plug_drive : "ms0:"));
+	path += strlen(path);
+
+	int i;
+	for(i = 0; i < 10 && game_id[i]; i++) {
+		if(game_id[i] != '-') {
+			*path++ = game_id[i];
+		}
+	}
+
+	strcpy(path, ".ini");
+}
+
+static int file_is_ini(const char *file) {
+	int length = strlen(file);
+	return (length > 4 && _strnicmp(file + length - 4, ".ini", 4) == 0);
+}
+
+/**
+ * Remembers the file the cheat list was loaded from.
+ */
+static void cheat_file_set(const char *file) {
+	if(cheat_total > 0 && cheat_file[0] == 0) {
+		strcpy(cheat_file, file);
+	}
+}
+
 void cheat_load(const char *game_id, char dbnum, char index) {
 	char buffer[64];
 
 	if(game_id == NULL) {
 		game_id = gameid_get(0);
+	}
+
+	if(cheat_total == 0) {
+		cheat_file[0] = 0;
+		cheat_file_partial = 0;
+	}
+
+	// load ppsspp cheat file (same format as a cwcheat db), it has priority over the other files
+	if(cheat_total == 0 && dbnum == -1 && index == 0) {
+		cheat_ini_path(buffer, game_id);
+		cheat_load_db(buffer, game_id, index);
+		cheat_file_set(buffer);
 	}
 
 	// load cwcheat db
@@ -1035,6 +1083,7 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 		}
 
 		cheat_load_db(buffer, game_id, index);
+		cheat_file_set(buffer);
 	}
 
 	// load pspar db
@@ -1048,12 +1097,14 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 		}
 
 		cheat_load_bin(buffer, game_id, index);
+		cheat_file_set(buffer);
 	}
 
 	// load pspar db
 	if(cheat_total == 0) {
 		sprintf(buffer, "pspar_codes%i.bin", dbnum + 1);
 		cheat_load_bin(buffer, game_id, index);
+		cheat_file_set(buffer);
 	}
 
 	// load nitepr db
@@ -1062,11 +1113,13 @@ void cheat_load(const char *game_id, char dbnum, char index) {
 			if(cheat_total == 0) {
 				sprintf(buffer, "cheats/%s.txt", game_id);
 				cheat_load_npr(buffer);
+				cheat_file_set(buffer);
 			}
 
 			if(cheat_total == 0) {
 				sprintf(buffer, "ms0:/seplugins/nitePR/%s.txt", game_id);
 				cheat_load_npr(buffer);
+				cheat_file_set(buffer);
 			}
 		}
 	}
@@ -1093,6 +1146,14 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 		u32 line_type = 0;
 		u32 game_parse = 0;
 		u32 i = 0;
+
+		// a ppsspp cheat file only holds the cheats of one game, like ppsspp
+		// load all of its cheats even if the game id line is missing or different
+		u32 ini = file_is_ini(file);
+		if(ini) {
+			game_parse = 1;
+			game_name[0] = 0;
+		}
 
 		while(fileIoSkipBlank(fd) != 0) {
 			line_type = 0;
@@ -1121,6 +1182,13 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 				fileIoSkipWord(fd);
 			}
 
+			if(ini) {
+				// ignore the game id and only keep the first game name
+				if((line_type & CODE_LINE_S) || ((line_type & CODE_LINE_G) && game_name[0] != 0)) {
+					line_type = 0;
+				}
+			}
+
 			if(line_type & CODE_LINE_S) {
 				if(cheat_total > 0)
 					break;
@@ -1141,8 +1209,10 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 					}
 				} else if(line_type & (CODE_LINE_C0 | CODE_LINE_C1 | CODE_LINE_C2)) {
 					cheat = cheat_add(NULL);
-					if(!cheat)
+					if(!cheat) {
+						cheat_file_partial = 1; // cheat limit reached
 						break;
+					}
 
 					// set the code name
 					cheat_set_name(cheat, fileIoGet(), 0);
@@ -1156,8 +1226,14 @@ void cheat_load_db(const char *file, const char *game_id, char index) {
 					}
 				} else if(line_type & (CODE_LINE_L | CODE_LINE_M | CODE_LINE_N)) {
 					block = block_add(NULL);
-					if(!block)
+					if(!block) {
+						// block limit reached, turn the half loaded cheat off so it can't be applied
+						cheat_file_partial = 1;
+						if(cheat) {
+							cheat->flags &= ~(CHEAT_SELECTED | CHEAT_CONSTANT);
+						}
 						break;
+					}
 
 					// parse the address
 					block->address = strtoul(fileIoGet(), NULL, (sceKernelInitKeyConfig() == PSP_INIT_KEYCONFIG_POPS ? 16 : 0));
@@ -1384,22 +1460,37 @@ void cheat_load_npr(const char *file) {
 	}
 }
 
-void cheat_save(const char *game_id) {
+void cheat_save_path(char *path, const char *game_id) {
+	if(file_is_ini(cheat_file)) {
+		strcpy(path, cheat_file);
+	} else {
+		sprintf(path, "cheats/%s.db", game_id);
+	}
+}
+
+int cheat_save(const char *game_id) {
 	int i, j;
 	char buffer[128];
 
 	Cheat *cheat = NULL;
 	Block *block = NULL;
 
+	// don't overwrite the ppsspp cheat file with an incomplete cheat list
+	if(file_is_ini(cheat_file) && cheat_file_partial) {
+		return 0;
+	}
+
 	sceIoMkdir("cheats", 0777);
 
-	sprintf(buffer, "cheats/%s.db", game_id);
+	cheat_save_path(buffer, game_id);
 	sceIoRemove(buffer);
 
 	if(cheat_total > 0) {
 		SceUID fd = fileIoOpen(buffer, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
 
 		if(fd > -1) {
+			strcpy(cheat_file, buffer);
+
 			sprintf(buffer, "_S %s\n", game_id); // write game id
 			fileIoWrite(fd, buffer, strlen(buffer));
 
@@ -1450,6 +1541,8 @@ void cheat_save(const char *game_id) {
 			fileIoClose(fd);
 		}
 	}
+
+	return 1;
 }
 
 int gameid_matches(const char *id1, const char *id2) {
@@ -2189,7 +2282,7 @@ Block *block_add(Block *block) {
 
 Block *block_insert(Cheat *cheat, Block *block, int index) {
 	if(cheat != NULL) {
-		if(cheat->length < 0xFF && block_total < block_max) {
+		if(cheat->length < 0xFFFF && block_total < block_max) {
 			if(index > cheat->length) {
 				index = cheat->length;
 			}

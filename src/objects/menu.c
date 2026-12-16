@@ -36,6 +36,8 @@ char tab_selected = 0;
 extern char buffer[128];
 extern char bootPath[];
 extern char plug_path[];
+extern char cheat_file[];
+extern char cheat_file_partial;
 extern char plug_drive[];
 int resume_count = 0;
 
@@ -231,6 +233,21 @@ void line_cursor(int index, u32 color) {
 	for(i = 0; i < 68; i++) {
 		puts(i == index ? "^" : " ");
 	}
+}
+
+/**
+ * Gets the file name part of a path.
+ */
+static const char *path_file_name(const char *path) {
+	const char *name = path;
+
+	while(*path) {
+		if(*path++ == '/') {
+			name = path;
+		}
+	}
+
+	return name;
 }
 
 void show_error(char *error) {
@@ -2293,6 +2310,15 @@ u32 layout_cheats()  {
 			puts(lang.cheater.cheats);
 			pspDebugScreenSetTextColor(colors.color01);
 			printf("%i ", cheat_total);
+
+			// loaded cheat file, only shown if it fits in the rest of the line
+			if(cheat_file[0] != 0) {
+				sprintf(buffer, "%s%s", path_file_name(cheat_file), (cheat_file_partial ? " (cut)" : ""));
+				if(strlen(buffer) <= 68 - pspDebugScreenGetX()) {
+					pspDebugScreenSetTextColor(cheat_file_partial ? colors.color01 : colors.color02);
+					puts(buffer);
+				}
+			}
 		}
 
 		// helper
@@ -2688,13 +2714,14 @@ u32 layout_options() {
 					break;
 				case 24:
 					puts(lang.options.save_cheats);
-					printf(" (%s.db)", gameid_get(0));
+					cheat_save_path(buffer, gameid_get(0));
+					printf(" (%s)", path_file_name(buffer));
 					break;
 				case 25:
 					puts(lang.options.load_cheats);
 					switch(cfg.cheat_file) {
 						case -1:
-							printf(" (%s (.db/.bin/.txt), index %i)", gameid_get(0), menu.options.cheat_index + 1);
+							printf(" (%s (.ini/.db/.bin/.txt), index %i)", gameid_get(0), menu.options.cheat_index + 1);
 							break;
 						case 0:
 							printf(" (cheat (.db/.bin), index %i)", menu.options.cheat_index + 1);
@@ -2895,8 +2922,11 @@ u32 layout_options() {
 						line_clear(33);
 						pspDebugScreenSetTextColor(colors.color01);
 						printf("%s... ", lang.misc.working);
-						cheat_save(gameid_get(0));
-						puts(lang.misc.done);
+						if(cheat_save(gameid_get(0))) {
+							puts(lang.misc.done);
+						} else {
+							show_error("Cheat list incomplete, raise Max Cheats/Blocks!");
+						}
 						break;
 					case 25:
 						line_clear(33);

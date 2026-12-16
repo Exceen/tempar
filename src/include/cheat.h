@@ -90,7 +90,7 @@ typedef struct Cheat {
 	/* *Start index of code lines in cheat.*/
 	u16 block;
 	/* *Number of code lines in cheat.*/
-	u8 length;
+	u16 length;
 	/* *Cheat flags (one or more of CheatFlags or'ed together).*/
 	u8 flags;
 } Cheat;
@@ -192,8 +192,18 @@ void cheat_load_npr(const char *file);
  * Saves the cheats and blocks to a file.
 *
  * @param game_id ID of the currently loaded game.
+ * @return 1 on success, 0 if saving was refused as it would lose cheats from an incompletely loaded .ini file.
 */
-void cheat_save(const char *game_id);
+int cheat_save(const char *game_id);
+
+/**
+ * Gets the file the cheats will be saved to. This is the PPSSPP .ini file if the
+ * cheats were loaded from it, otherwise the game specific .db file.
+*
+ * @param path Buffer to store the path in (at least 64 bytes).
+ * @param game_id ID of the currently loaded game.
+*/
+void cheat_save_path(char *path, const char *game_id);
 
 // TODO
 int gameid_matches(const char *id1, const char *id2);
