@@ -21,9 +21,11 @@ pack:
 	cd build/temp && tar cfvz ../tempar-$(RELVER).tar.gz *
 
 psp:
+	rm -f src/objects/*.o
 	make -C src -f makefile_psp
 
 lite:
+	rm -f src/objects/*.o
 	make -C src -f makefile_lite
 	
 psppr:
