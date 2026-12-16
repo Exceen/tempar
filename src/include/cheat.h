@@ -84,7 +84,7 @@ typedef struct ARItemHeader {
 */
 typedef struct Cheat {
 	/* *Displayed name of the cheat.*/
-	char name[32];
+	char name[48];
 	/* *Pointer to parent folder of the cheat.*/
 	struct Cheat *parent;
 	/* *Start index of code lines in cheat.*/
